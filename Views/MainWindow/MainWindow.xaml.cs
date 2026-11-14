@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Data;
 using System.Diagnostics;
@@ -53,9 +52,7 @@ namespace WpfApp4
 
             HistoryUndoChanged += OnUndoStateChanged;
             HistoryRedoChanged += OnRedoStateChanged;
-            // Анимация появления
-            this.Opacity = 0;
-            this.Loaded += MainWindow_Loaded;
+            // WindowChrome keeps our header; Windows animates the native window transitions.
         }
     }
 }

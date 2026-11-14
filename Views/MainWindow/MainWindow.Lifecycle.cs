@@ -1,4 +1,3 @@
-using System.Windows.Media.Animation;
 using System.Windows;
 using Microsoft.Win32;
 using System.Diagnostics;
@@ -41,42 +40,33 @@ namespace WpfApp4
             }
             HistoryUndoChanged -= OnUndoStateChanged;
             HistoryRedoChanged -= OnRedoStateChanged;
-            var fadeOut = new DoubleAnimation(Opacity, 0, TimeSpan.FromSeconds(0.1));
-            fadeOut.Completed += (_, _) => { _isClosing = true; Close(); };
-            BeginAnimation(OpacityProperty, fadeOut);
-        }
-        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
-        {
-            // Создаём анимацию прозрачности
-            var fadeIn = new DoubleAnimation
-            {
-                From = 0,
-                To = 1,
-                Duration = new Duration(TimeSpan.FromSeconds(0.4)),
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } // плавное замедление
-            };
-
-            // Запускаем анимацию
-            this.BeginAnimation(Window.OpacityProperty, fadeIn);
+            // Finish the original cancellable Closing event before issuing the final close.
+            _ = Dispatcher.BeginInvoke(new Action(() => { _isClosing = true; Close(); }));
         }
         private void ToggleFull_Click(object sender, RoutedEventArgs e)
         {
-            WindowState = WindowState == WindowState.Maximized ? WindowState = WindowState.Normal : WindowState = WindowState.Maximized;
+            if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this);
+            else SystemCommands.MaximizeWindow(this);
         }
-        private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = System.Windows.WindowState.Minimized;
+        private void Minimize_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
         private void Close_Click(object sender, RoutedEventArgs e)
         {
             Close();
         }
         private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            if (e.ClickCount == 2 && e.ChangedButton == MouseButton.Left)
+            {
+                ToggleFull_Click(sender, e);
+                e.Handled = true;
+                return;
+            }
             if (e.ButtonState == MouseButtonState.Pressed)
             {
                 if (WindowState == WindowState.Maximized)
                 {
                     // Выходим из фуллскрина
                     WindowState = WindowState.Normal;
-                    ResizeMode = ResizeMode.CanResize;
 
                     // Корректируем позицию окна под курсором, чтобы не прыгало
                     var mouseX = e.GetPosition(this).X;

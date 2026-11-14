@@ -6,7 +6,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Заметки"
         StateChanged="Window_StateChanged"
-        WindowStyle="None"
+        WindowStyle="SingleBorderWindow"
         Background="White"
         AllowsTransparency="False"
         ResizeMode="CanResize"
