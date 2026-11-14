@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using System.Threading.Tasks;
 
 namespace WpfApp4
 {
@@ -59,37 +60,38 @@ namespace WpfApp4
                 }
             });
         }
-        private async void LoadItem_Click(object sender, RoutedEventArgs e)
+        private void LoadProject_CanExecute(object sender, CanExecuteRoutedEventArgs e)
         {
-            CanvasItem targetItem = null;
+            e.CanExecute = !_documentBusy && !_closeRequested &&
+                NewCanvasOverlay?.Visibility != Visibility.Visible && CanvasListBox?.SelectedItem is CanvasItem;
+            e.Handled = true;
+        }
 
-            // 2. Если клик был по большой кнопке "Загрузить" (берем выбранный в списке)
-            if (CanvasListBox.SelectedItem is CanvasItem selectedItem)
-            {
-                targetItem = selectedItem;
-            }
+        private async void LoadProject_Executed(object sender, ExecutedRoutedEventArgs e)
+        {
+            e.Handled = true;
+            await LoadSelectedProjectAsync();
+        }
 
-            // Вызываем логику открытия
-            if (targetItem != null)
-            {
-                await OpenProjectAsync(targetItem);
-            }
-            else
-            {
-                MessageBox.Show("Сначала выберите проект из списка!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
+        private async Task<bool> LoadSelectedProjectAsync()
+        {
+            if (_documentBusy || _closeRequested || NewCanvasOverlay.Visibility == Visibility.Visible ||
+                CanvasListBox.SelectedItem is not CanvasItem item) return false;
+            if (!await OpenProjectAsync(item)) return false;
+            Settings.IsChecked = false;
+            ToggleSidebar(false);
+            ToggleDrawing_Click(null, null);
+            ToggleDrawBtn.IsChecked = true;
+            ResetFocus();
+            return true;
         }
         private async void ProjectItem_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             // Проверяем, что событие пришло от элемента списка и внутри есть данные проекта
             if (sender is ListBoxItem item && item.DataContext is CanvasItem projectToLoad)
             {
-                // Вызываем ваш метод открытия проекта
-                // (Убедитесь, что у вас есть этот метод из предыдущих шагов)
-                await OpenProjectAsync(projectToLoad);
-
-                // Или, если вы хотите использовать логику кнопки "Загрузить":
-                // LoadItem_Click(sender, null);
+                CanvasListBox.SelectedItem = projectToLoad;
+                await LoadSelectedProjectAsync();
             }
         }
     }

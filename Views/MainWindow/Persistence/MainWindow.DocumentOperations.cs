@@ -33,6 +33,7 @@ namespace WpfApp4
             inkCanvas.IsEnabled = ToolsPanel.IsEnabled = SidebarPanel.IsEnabled = false;
             NewCanvasOverlay.IsEnabled = false;
             Cursor = Cursors.AppStarting;
+            CommandManager.InvalidateRequerySuggested();
             try
             {
                 await _projectsLoadTask;
@@ -53,6 +54,7 @@ namespace WpfApp4
                 NewCanvasOverlay.IsEnabled = overlayEnabled;
                 Cursor = previousCursor;
                 _documentBusy = false;
+                CommandManager.InvalidateRequerySuggested();
                 _documentOperations.Release();
             }
         }

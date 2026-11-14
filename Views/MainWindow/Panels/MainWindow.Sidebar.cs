@@ -47,13 +47,8 @@ namespace WpfApp4
         }
         private void UpdateHintPosition()
         {
-            double viewportWidth = scrollViewer.ViewportWidth;
-            double viewportHeight = scrollViewer.ViewportHeight;
-
-            double x = scrollViewer.HorizontalOffset + viewportWidth * 0.25; // слева
-            double y = scrollViewer.VerticalOffset + viewportHeight * 0.45;   // центр по вертикали
-
-            HintText.Margin = new Thickness(x, y, 0, 0);
+            double sidebarWidth = _sidebarShown ? Math.Min(SidebarPanel.Width, WorkspaceGrid.ActualWidth) : 0;
+            HintOverlay.Margin = new Thickness(sidebarWidth, 0, 0, 0);
         }
         private void ToggleSidebar(bool show)
         {
@@ -65,6 +60,7 @@ namespace WpfApp4
             SidebarPanel.Visibility = Visibility.Visible;
             CanvasOverlay.Visibility = Visibility.Visible;
             HintText.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            UpdateHintPosition();
             SetElementsState(!show, ToolsPanel1, ShapeTool, Colour, Files);
             var slide = new DoubleAnimation(from, to, TimeSpan.FromSeconds(0.25))
             {

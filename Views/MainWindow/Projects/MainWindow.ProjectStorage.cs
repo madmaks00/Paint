@@ -96,10 +96,10 @@ namespace WpfApp4
             return path;
         }
 
-        private async Task OpenProjectAsync(CanvasItem item)
+        private async Task<bool> OpenProjectAsync(CanvasItem item)
         {
-            if (item == null) return;
-            await RunDocumentOperationAsync(async () =>
+            if (item == null) return false;
+            return await RunDocumentOperationAsync(async () =>
             {
                 if (item == GetActiveProject()) return;
                 await SaveActiveProjectAsync(false, false);

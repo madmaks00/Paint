@@ -3,17 +3,32 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Заметки"
         StateChanged="Window_StateChanged"
         WindowStyle="None"
         Background="White"
-        AllowsTransparency="true"
-        ResizeMode="CanResizeWithGrip"
+        AllowsTransparency="False"
+        ResizeMode="CanResize"
         MinWidth="600" MinHeight="400"
         UseLayoutRounding="True" 
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display"
         RenderOptions.BitmapScalingMode="HighQuality">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6"
+                            CornerRadius="0" GlassFrameThickness="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Open"
+                        CanExecute="LoadProject_CanExecute" Executed="LoadProject_Executed"/>
+    </Window.CommandBindings>
+    <Window.InputBindings>
+        <KeyBinding Key="O" Modifiers="Control" Command="ApplicationCommands.Open"/>
+    </Window.InputBindings>
 
     <Window.Resources>
         <ResourceDictionary Source="/Resources/Styles/MainWindowStyles.xaml" />
@@ -325,7 +340,7 @@
         </Border>
 
         <!-- ROW 2: РАБОЧАЯ ОБЛАСТЬ (Боковая панель + InkCanvas) -->
-        <Grid Grid.Row="2">
+        <Grid x:Name="WorkspaceGrid" Grid.Row="2" ClipToBounds="True">
             <Grid.ColumnDefinitions>
                 <!-- The sidebar overlays the full-width canvas without changing its viewport. -->
                 <ColumnDefinition Width="0"/>
@@ -396,6 +411,9 @@
                     VirtualizingPanel.VirtualizationMode="Recycling"
                     ScrollViewer.CanContentScroll="True"
                     Padding="10">
+                    <ListBox.InputBindings>
+                        <KeyBinding Key="Enter" Command="ApplicationCommands.Open"/>
+                    </ListBox.InputBindings>
                     <!-- Отступ вокруг всего списка -->
                     <ListBox.Resources>
                         <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
@@ -598,7 +616,9 @@
                 </ListBox>
 
                 <!-- НИЖНЯЯ КНОПКА -->
-                <Button Grid.Row="2" Margin="15,10,15,20" Click="LoadItem_Click" Height="40" Cursor="Hand">
+                <Button x:Name="LoadProjectButton" Grid.Row="2" Margin="15,10,15,20"
+                        Command="ApplicationCommands.Open" Height="40" Cursor="Hand"
+                        ToolTip="Загрузить выбранный проект (Ctrl+O, Enter)">
                     <Button.Style>
                         <Style TargetType="Button">
                             <Setter Property="Foreground" Value="#CCCCCC"/>
@@ -807,36 +827,21 @@
                        UseCustomCursor="True" 
                        Cursor="Arrow"/>
 
-                        <!-- СЛОЙ 2: Затемнение (сверху) -->
-                        <!-- Изначально скрыто (Visibility="Collapsed") -->
-                        <!-- IsHitTestVisible="True" блокирует клики сквозь него -->
-
-                        <TextBlock x:Name="HintText"
-                            Text="Кликните здесь, чтобы начать редактирование"
-                            FontSize="28"
-                            FontWeight="Bold"
-                            Foreground="Black"
-                            Opacity="1"
-                            Effect="{StaticResource TextBlur}"
-                            Padding="20"
-
-           HorizontalAlignment="Left"
-           VerticalAlignment="Top"/>
-
-
-
-
-                        <!-- Полупрозрачное затемнение сверху -->
-                        <Border x:Name="CanvasOverlay"
-            Background="Black"
-            Opacity="0.82"
-            IsHitTestVisible="True"
-            PreviewMouseRightButtonDown="CanvasOverlay_MouseRightButtonDown"
-                                PreviewMouseLeftButtonDown="CanvasOverlay_MouseLeftButtonDown"/>
-
                     </Grid>
                 </Viewbox>
             </ScrollViewer>
+
+            <!-- Viewport overlays remain fixed while the canvas scrolls or zooms. -->
+            <Border x:Name="CanvasOverlay" Grid.ColumnSpan="2" Panel.ZIndex="5"
+                    Background="Black" Opacity="0.82"
+                    PreviewMouseRightButtonDown="CanvasOverlay_MouseRightButtonDown"
+                    PreviewMouseLeftButtonDown="CanvasOverlay_MouseLeftButtonDown"/>
+            <Grid x:Name="HintOverlay" Grid.ColumnSpan="2" Panel.ZIndex="6" IsHitTestVisible="False">
+                <TextBlock x:Name="HintText" Text="Кликните здесь, чтобы начать редактирование"
+                           FontSize="24" FontWeight="SemiBold" Foreground="White" Opacity="0.9"
+                           Padding="24" TextAlignment="Center" TextWrapping="Wrap"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
         </Grid>
 
         <Popup x:Name="BrushSizePopup"

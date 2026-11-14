@@ -16,12 +16,12 @@ namespace WpfApp4
         public MainWindow()
         {
             InitializeComponent();
-            scrollViewer.ScrollChanged += (s, e) =>
+            WorkspaceGrid.SizeChanged += (s, e) =>
             {
                 UpdateHintPosition();
             };
 
-            SizeChanged += (s, e) =>
+            SidebarPanel.SizeChanged += (s, e) =>
             {
                 UpdateHintPosition();
             };
@@ -30,6 +30,7 @@ namespace WpfApp4
 
             // Display the editor before reading saved project metadata.
             CanvasListBox.ItemsSource = Projects;
+            CanvasListBox.SelectionChanged += (_, _) => CommandManager.InvalidateRequerySuggested();
             CreateEmptyProject(2000, 2000);
             _projectsLoadTask = LoadProjectsMetadataAsync();
 
