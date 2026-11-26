@@ -55,6 +55,23 @@
                        FontWeight="Bold"/>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                    <ToggleButton x:Name="AlwaysOnTopButton" Width="45" Height="30" Margin="0"
+                                  IsChecked="{Binding Topmost, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                                  AutomationProperties.Name="Поверх всех окон">
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton" BasedOn="{StaticResource ToolToggleBtn}">
+                                <Setter Property="ToolTip" Value="Закрепить поверх всех окон"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter Property="ToolTip" Value="Снять закрепление окна"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToggleButton.Style>
+                        <Path Data="M4,2 H12 L10,4 V7 L13,10 V11 H9 V15 L8,17 L7,15 V11 H3 V10 L6,7 V4 Z"
+                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                              Width="14" Height="16" Stretch="Uniform"/>
+                    </ToggleButton>
                     <Button x:Name="HideVisibleGenPanel" Content="↑" Width="45" Height="30" Click="HideVisibleGeneralPanel_Click" Background="Transparent" Foreground="White" Style="{StaticResource MahApps.Styles.Button.Split}"/>
                     <Button Content="—" Width="45" Height="30" Click="Minimize_Click" Background="Transparent" Foreground="White" Style="{StaticResource MahApps.Styles.Button.Split}"/>
                     <Button Content="⛶" Width="45" Height="30" Click="ToggleFull_Click" Style="{StaticResource MahApps.Styles.Button.Split}" Background="Transparent" Foreground="White"/>
