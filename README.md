@@ -1,110 +1,31 @@
 # Paint
 
-Paint — приложение для заметок и рисования в Windows на базе WPF.
-На холст можно добавлять рисунки, фигуры, текст и изображения. Приложение
-сохраняет проекты, экспортирует холст в PNG и JPEG и поддерживает отмену
-и повтор действий.
+**A Windows drawing and annotation app built with WPF.** Create a canvas with ink, shapes, text and images, save it as an editable project, then export the result as PNG or JPEG.
 
-## Запуск
+![Paint canvas walkthrough showing drawing and editing](docs/media/demo.gif)
 
-Нужны Windows и .NET 8 SDK. В Visual Studio откройте файл решения `.sln`
-в корне репозитория. Для сборки установите компонент «Разработка классических
-приложений .NET».
+## Try it locally
 
-Для запуска из корня репозитория выполните:
+Use Windows and the .NET 8 SDK.
 
 ```powershell
-dotnet run
+dotnet run --project .\WpfApp4.csproj
 ```
 
-## Структура файлов
+For Visual Studio, open `WpfApp4.sln` with the **.NET desktop development** workload installed. Try a short workflow: create a canvas, add ink and a shape, undo the last action, save the project, reopen it, and export a PNG.
 
-```text
-Paint/
-├── App.xaml                         # Запуск приложения и общие ресурсы
-├── LICENSE                          # Лицензия MIT
-├── Assets/
-│   └── Icons/                       # Изображения и иконки приложения
-├── Properties/
-│   └── AssemblyInfo.cs              # Атрибуты сборки WPF
-├── Resources/
-│   └── Styles/
-│       └── MainWindowStyles.xaml    # Стили и шаблоны главного окна
-└── Views/
-    ├── ColorPicker/                 # Окно выбора цвета
-    │   ├── PopupWindow.xaml
-    │   └── PopupWindow.xaml.cs
-    └── MainWindow/
-        ├── MainWindow.xaml          # Разметка главного окна
-        ├── MainWindow.xaml.cs       # Инициализация и подписки на события
-        ├── MainWindow.State.cs      # Поля и состояние окна
-        ├── MainWindow.Lifecycle.cs  # Загрузка, закрытие и управление окном
-        ├── Canvas/                  # Рисование, выделение и трансформации
-        ├── History/                 # Команды отмены и повтора действий
-        ├── Input/                   # Клавиатура, масштабирование и прокрутка
-        ├── Menus/                   # Контекстное меню и векторные иконки
-        ├── Models/                  # Описания проектов и объектов холста
-        ├── Panels/                  # Панели инструментов и настроек
-        ├── Persistence/             # Сохранение, загрузка и экспорт холста
-        └── Projects/                # Список, редактирование и хранение проектов
-```
+## Engineering choices
 
-Файлы `MainWindow.*.cs` — части одного класса `MainWindow`.
-Разделение следует назначению методов. Вложенные типы также остаются внутри
-`MainWindow`, чтобы сохранить их полные имена и существующие связи между объектами.
+- **A separate project browser.** Project cards load asynchronously and use virtualization. The project panel overlays the canvas and preserves the document viewport and zoom.
+- **Faithful source documents.** WPF ink stays in its native format, and embedded images are kept as lossless PNG project data. Smaller card previews reduce project-list work while preserving export resolution.
+- **Responsive persistence.** The app captures canvas state before encoding and writing in the background, sequences concurrent saves, and replaces saved files only after temporary files are ready.
+- **Separate editing concerns.** Canvas manipulation, history, keyboard input, and persistence live in focused partial class files.
 
-Для поиска обработчика события из XAML используйте поиск по его имени.
-Например, работа с клавишами находится в `Input/MainWindow.Keyboard.cs`,
-а сохранение объектов — в `Persistence/MainWindow.CanvasFiles.cs`.
+| Area | Source |
+| --- | --- |
+| Canvas tools and transforms | [Canvas](Views/MainWindow/Canvas/) |
+| Undo and redo | [History](Views/MainWindow/History/) |
+| Documents, projects and export | [Persistence](Views/MainWindow/Persistence/) · [Projects](Views/MainWindow/Projects/) |
+| Styling and color picker | [Resources](Resources/) · [Color picker](Views/ColorPicker/) |
 
-Иконки подключаются из `Assets/Icons`, стили — из `Resources/Styles`.
-Пути к ним отсчитываются от корня ресурсов приложения.
-
-Каталоги `.vs`, `bin`, `obj` и пользовательские настройки Visual Studio
-исключены из Git через `.gitignore`.
-
-## Работа с большими холстами
-
-Окно изменяет размер за любую сторону и угол.
-Открытие, сворачивание, разворачивание и восстановление окна используют
-стандартные переходы Windows. Они следуют системным настройкам анимации;
-собственная шапка окна сохраняется. Двойной щелчок по шапке переключает
-обычный и развёрнутый режимы.
-
-Выбранный проект загружается
-кнопкой «Загрузить проект», сочетанием **Ctrl+O**, клавишей **Enter** в списке
-или двойным щелчком по карточке. После загрузки панель закрывается и можно
-сразу редактировать холст.
-
-Подсказка о начале редактирования расположена по центру видимой области
-справа от панели проектов. Её положение и размер текста не зависят от
-прокрутки и масштаба холста.
-
-Панель проектов открывается поверх рабочей области: её анимация не меняет
-ширину окна просмотра, положение и масштаб холста.
-
-При запуске список проектов читается в фоне после первичного построения
-интерфейса. Пустой стартовый черновик не записывается на диск. Список карточек
-использует виртуализацию, а их изображения загружаются асинхронно.
-
-Сохранение фиксирует состояние холста, затем кодирует изображения и пишет
-файлы в фоне. Одновременные операции выполняются последовательно; до их
-завершения редактирование временно блокируется. Неизменяемые изображения
-повторно используют сохранённые PNG-данные. JSON пишется непосредственно в
-файл, без промежуточной строки всего документа. Каждый файл заменяется
-готовой временной копией после успешной записи.
-
-Изображение **карточки проекта** ограничено 640 пикселями по длинной стороне.
-Это не меняет размеры холста, изображения внутри проекта или разрешение
-экспорта. PNG в проекте сохраняется без потерь; штрихи остаются в штатном
-формате WPF. При экспорте используется полный размер холста, кодирование
-PNG/JPEG также выполняется в фоне с прежними настройками качества.
-
-Проекты предыдущей версии с файлами `.bin` и `.json` открываются в прежнем
-формате. Открытие проекта только читает его штрихи; пустой набор штрихов при
-сохранении перезаписывает старый, поэтому полностью стёртый рисунок не
-появляется снова после открытия.
-
-## Лицензия
-
-Исходный код Paint распространяется по [лицензии MIT](LICENSE).
+See the [original technical notes](docs/reference-ru.md) for project-format compatibility, keyboard entry points, and the large-canvas design. [License](LICENSE)
